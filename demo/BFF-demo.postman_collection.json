@@ -1,0 +1,488 @@
+{
+	"info": {
+		"name": "BFF demo (dummy orders microservice)",
+		"description": "DEMO ONLY. Calls the BFF (profile demo), which calls the dummy orders-service on 8081.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "bffUrl",
+			"value": "http://localhost:8089"
+		}
+	],
+	"item": [
+		{
+			"name": "1. List orders",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-Requested-By",
+						"value": "postman"
+					}
+				],
+				"url": {
+					"raw": "{{bffUrl}}/api/orders",
+					"host": [
+						"{{bffUrl}}"
+					],
+					"path": [
+						"api",
+						"orders"
+					]
+				},
+				"description": "Expect 200 and 3 orders."
+			}
+		},
+		{
+			"name": "2. Get order 1",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-Requested-By",
+						"value": "postman"
+					}
+				],
+				"url": {
+					"raw": "{{bffUrl}}/api/orders/1",
+					"host": [
+						"{{bffUrl}}"
+					],
+					"path": [
+						"api",
+						"orders",
+						"1"
+					]
+				},
+				"description": "Expect 200."
+			}
+		},
+		{
+			"name": "3. Create order",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "X-Requested-By",
+						"value": "postman"
+					}
+				],
+				"url": {
+					"raw": "{{bffUrl}}/api/orders",
+					"host": [
+						"{{bffUrl}}"
+					],
+					"path": [
+						"api",
+						"orders"
+					]
+				},
+				"description": "Expect 201 with a new id.",
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"customerName\": \"Kiran\",\n  \"product\": \"Monitor\",\n  \"quantity\": 2\n}"
+				}
+			}
+		},
+		{
+			"name": "4. Update order 1",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "X-Requested-By",
+						"value": "postman"
+					}
+				],
+				"url": {
+					"raw": "{{bffUrl}}/api/orders/1",
+					"host": [
+						"{{bffUrl}}"
+					],
+					"path": [
+						"api",
+						"orders",
+						"1"
+					]
+				},
+				"description": "Expect 200.",
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"customerName\": \"Asha\",\n  \"product\": \"Laptop Pro\",\n  \"quantity\": 1\n}"
+				}
+			}
+		},
+		{
+			"name": "5. Delete order 3",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-Requested-By",
+						"value": "postman"
+					}
+				],
+				"url": {
+					"raw": "{{bffUrl}}/api/orders/3",
+					"host": [
+						"{{bffUrl}}"
+					],
+					"path": [
+						"api",
+						"orders",
+						"3"
+					]
+				},
+				"description": "Expect 204 (run once; a second run gives 404)."
+			}
+		},
+		{
+			"name": "6. Order not found (microservice 404)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-Requested-By",
+						"value": "postman"
+					}
+				],
+				"url": {
+					"raw": "{{bffUrl}}/api/orders/999",
+					"host": [
+						"{{bffUrl}}"
+					],
+					"path": [
+						"api",
+						"orders",
+						"999"
+					]
+				},
+				"description": "Expect 404, body has requestId."
+			}
+		},
+		{
+			"name": "7. Bad request (microservice 400)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "X-Requested-By",
+						"value": "postman"
+					}
+				],
+				"url": {
+					"raw": "{{bffUrl}}/api/orders",
+					"host": [
+						"{{bffUrl}}"
+					],
+					"path": [
+						"api",
+						"orders"
+					]
+				},
+				"description": "Expect 400.",
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"customerName\": \"\",\n  \"product\": \"X\",\n  \"quantity\": 1\n}"
+				}
+			}
+		},
+		{
+			"name": "8. Microservice crashes (500 -> 502)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-Requested-By",
+						"value": "postman"
+					}
+				],
+				"url": {
+					"raw": "{{bffUrl}}/api/orders/demo/error",
+					"host": [
+						"{{bffUrl}}"
+					],
+					"path": [
+						"api",
+						"orders",
+						"demo",
+						"error"
+					]
+				},
+				"description": "Expect 502."
+			}
+		},
+		{
+			"name": "9. Microservice too slow (-> 504)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-Requested-By",
+						"value": "postman"
+					}
+				],
+				"url": {
+					"raw": "{{bffUrl}}/api/orders/demo/slow",
+					"host": [
+						"{{bffUrl}}"
+					],
+					"path": [
+						"api",
+						"orders",
+						"demo",
+						"slow"
+					]
+				},
+				"description": "Takes ~5s. Expect 504."
+			}
+		},
+		{
+			"name": "10. Own request id",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-Request-ID",
+						"value": "req-postman1"
+					},
+					{
+						"key": "X-Requested-By",
+						"value": "postman"
+					}
+				],
+				"url": {
+					"raw": "{{bffUrl}}/api/orders/2",
+					"host": [
+						"{{bffUrl}}"
+					],
+					"path": [
+						"api",
+						"orders",
+						"2"
+					]
+				},
+				"description": "Response header X-Request-ID must be req-postman1. Same id shows in BFF and orders-service logs."
+			}
+		},
+		{
+			"name": "11. Logs: send batch (204)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "X-Requested-By",
+						"value": "postman"
+					}
+				],
+				"url": {
+					"raw": "{{bffUrl}}/api/logs",
+					"host": [
+						"{{bffUrl}}"
+					],
+					"path": [
+						"api",
+						"logs"
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"schemaVersion\":1,\"events\":[{\"eventName\":\"save_failed\",\"requestId\":\"req-4f92\",\"httpStatus\":503}]}"
+				},
+				"description": "BFF forwards the batch to the dummy logging service. Expected 204 and an X-Request-ID header."
+			}
+		},
+		{
+			"name": "12. Logs: invalid batch (400 from logging service)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "X-Requested-By",
+						"value": "postman"
+					}
+				],
+				"url": {
+					"raw": "{{bffUrl}}/api/logs",
+					"host": [
+						"{{bffUrl}}"
+					],
+					"path": [
+						"api",
+						"logs"
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"schemaVersion\":1,\"events\":[]}"
+				},
+				"description": "The logging service answers 400 with its own body; the BFF passes it through."
+			}
+		},
+		{
+			"name": "13. Logs: logging service says 401",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "X-Demo-Scenario",
+						"value": "unauthorized"
+					},
+					{
+						"key": "X-Requested-By",
+						"value": "postman"
+					}
+				],
+				"url": {
+					"raw": "{{bffUrl}}/api/logs",
+					"host": [
+						"{{bffUrl}}"
+					],
+					"path": [
+						"api",
+						"logs"
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"schemaVersion\":1,\"events\":[{\"eventName\":\"save_failed\",\"requestId\":\"req-4f92\",\"httpStatus\":503}]}"
+				}
+			}
+		},
+		{
+			"name": "14. Logs: logging service says 429 (Retry-After: 30)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "X-Demo-Scenario",
+						"value": "rate-limit"
+					},
+					{
+						"key": "X-Requested-By",
+						"value": "postman"
+					}
+				],
+				"url": {
+					"raw": "{{bffUrl}}/api/logs",
+					"host": [
+						"{{bffUrl}}"
+					],
+					"path": [
+						"api",
+						"logs"
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"schemaVersion\":1,\"events\":[{\"eventName\":\"save_failed\",\"requestId\":\"req-4f92\",\"httpStatus\":503}]}"
+				}
+			}
+		},
+		{
+			"name": "15. Logs: logging service crashes (500 -> 502)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "X-Demo-Scenario",
+						"value": "server-error"
+					},
+					{
+						"key": "X-Requested-By",
+						"value": "postman"
+					}
+				],
+				"url": {
+					"raw": "{{bffUrl}}/api/logs",
+					"host": [
+						"{{bffUrl}}"
+					],
+					"path": [
+						"api",
+						"logs"
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"schemaVersion\":1,\"events\":[{\"eventName\":\"save_failed\",\"requestId\":\"req-4f92\",\"httpStatus\":503}]}"
+				}
+			}
+		},
+		{
+			"name": "16. Logs: GET is not allowed (404)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-Requested-By",
+						"value": "postman"
+					}
+				],
+				"url": {
+					"raw": "{{bffUrl}}/api/logs",
+					"host": [
+						"{{bffUrl}}"
+					],
+					"path": [
+						"api",
+						"logs"
+					]
+				},
+				"description": "Only POST is allowed on the logs route."
+			}
+		},
+		{
+			"name": "17. Anti-forgery: no X-Requested-By header (403)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{bffUrl}}/api/orders/1",
+					"host": [
+						"{{bffUrl}}"
+					],
+					"path": [
+						"api",
+						"orders",
+						"1"
+					]
+				},
+				"description": "The anti-forgery header is missing, so the BFF answers 403 and does not call the microservice."
+			}
+		}
+	]
+}
